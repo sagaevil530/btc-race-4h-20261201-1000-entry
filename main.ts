@@ -16,7 +16,9 @@
 //     $100 slice, sold on a 6 bps rip above EMA(5) or at +/-20 bps vs cost.
 //     It loses a little per cycle on average (noise + ~15 bps round-trip
 //     cost) but it is what produces trades in flat markets, where the core
-//     never fires.
+//     never fires. The dip buy only fires while the close is above EMA(21),
+//     so it never catches a falling knife in a down-trending market — the
+//     filler cycles that fired under EMA(21) were its worst losers.
 //
 // Backtested on the kit's frozen 24h dev window (1,440 bars) with the exact
 // fill math (4 bps fee, 2 bps slippage, constant-product impact vs the bar's
@@ -216,7 +218,7 @@ await runBars({
         bot.peakClose = c;
         bot.sliceOut = false;
         bot.timer = 0;
-      } else if (c < e5 * (1 - DIP_BPS / 10000)) {
+      } else if (c < e5 * (1 - DIP_BPS / 10000) && c > e21) {
         if (cash >= bot.minNotional) {
           orders.push({ side: 'buy', symbol: SYMBOL, notional_quote_units: bot.minNotional, max_slippage_bps: MAX_SLIPPAGE_BPS });
         }
